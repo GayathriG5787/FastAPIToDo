@@ -1,33 +1,27 @@
 
-import os
+from fastapi import FastAPI
+from sqlalchemy import text
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, URL
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from database import engine
 
-# Load environment variables
-load_dotenv()
+app = FastAPI()
 
-# Database configuration
-DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg",
-    username=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    host=os.getenv("DB_HOST"),
-    port=int(os.getenv("DB_PORT", "5432")),
-    database=os.getenv("DB_NAME")
-)
 
-# Create database engine
-engine = create_engine(DATABASE_URL)
+@app.get("/")
+def home():
+    return {"message": "Welcome to FastAPI ToDo Application!"}
 
-# Create session factory
-SessionLocal = sessionmaker(
-    bind=engine,
-    autoflush=False,
-    autocommit=False
-)
 
-# Base class for database models
-class Base(DeclarativeBase):
-    pass
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+@app.get("/db-test")
+def database_test():
+    with engine.connect() as connection:
+        result = connection.execute(text("SELECT 1"))
+        return {
+            "database": "connected",
+            "result": result.scalar()
+        }
