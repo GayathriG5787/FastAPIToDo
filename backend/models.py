@@ -20,10 +20,11 @@ class Task(Base):
     __tablename__ = "tasks"
 
     # Primary key
+    # int inside Mapped is Python Datatype
+    # Integer inside mapped_column() is DB datatype
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
-        index=True
     )
 
     # Task title
@@ -50,13 +51,13 @@ class Task(Base):
 
     # Task creation timestamp
     created_at: Mapped[datetime] = mapped_column(
-        Datetime(timezone=True),
+        DateTime(timezone=True),
         server_default=func.now(),
         nullable=False
     )
 
     # Task deadline
     due_date: Mapped[datetime | None] = mapped_column(
-        Datetime(timezone=True),
+        DateTime(timezone=True),
         nullable=True
     )
