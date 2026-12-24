@@ -1,27 +1,62 @@
 
-from fastapi import FastAPI
-from sqlalchemy import text
+from datetime import datetime
 
-from database import engine
+from sqlalchemy import (
+    Integer,
+    String,
+    Text,
+    Boolean,
+    DateTime,
+    func,
+    text
+)
 
-app = FastAPI()
+from sqlalchemy.orm import Mapped, mapped_column
+
+from database import Base
 
 
-@app.get("/")
-def home():
-    return {"message": "Welcome to FastAPI ToDo Application!"}
+class Task(Base):
 
+    __tablename__ = "tasks"
 
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
+    # Primary key
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        # For primary key fields, index value is True by default
+        index=True
+    )
 
+    # Task title
+    title: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False
+    )
 
-@app.get("/db-test")
-def database_test():
-    with engine.connect() as connection:
-        result = connection.execute(text("SELECT 1"))
-        return {
-            "database": "connected",
-            "result": result.scalar()
-        }
+    # Task description
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True
+    )
+
+    # Task completion status
+    is_completed: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default=text("false"),
+        nullable=False
+    )
+
+    # Task creation timestamp
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False
+    )
+
+    # Task deadline
+    due_date: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True
+    )
