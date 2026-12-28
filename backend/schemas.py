@@ -1,9 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 class TaskCreate(BaseModel):
 
-    title: str
+    # Field() allows us to define additional validation rules for a field.
+    title: str = Field(max_length=200)
 
     description: str | None = None
 
@@ -37,3 +38,7 @@ class TaskResponse(BaseModel):
     model_config = {
         "from_attributes": True
     }
+
+# model_dump() => Pydantic method used to convert Pydantic model instance to a Python dictionary. 
+
+# model_validate() => Pydantic method used to validate data and convert it into Pydantic model instance (reverse of model_dump())
