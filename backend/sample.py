@@ -1,17 +1,11 @@
-class TaskResponse(BaseModel):
+@app.get(
+    "/db-session-test",
+    response_model=list[TaskResponse]
+)
+def get_tasks(db: Session = Depends(get_db)):
 
-    id: int
+    statement = select(Task)
 
-    title: str
+    tasks = db.scalars(statement).all()
 
-    description: str | None
-
-    is_completed: bool
-
-    created_at: datetime
-
-    due_date: datetime | None
-
-    model_config = {
-        "from_attributes": True
-    }
+    return tasks

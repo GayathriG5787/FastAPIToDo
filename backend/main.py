@@ -1,8 +1,11 @@
-from fastapi import FastAPI
-from sqlalchemy import text 
+from fastapi import FastAPI, Depends
+from sqlalchemy.orm import Session
+from sqlalchemy import text, select
 
 from database import Base, engine
-import models
+from dependencies import get_db
+from models import Task
+from schemas import TaskResponse
 
 # Create database tables
 # Base.metadata.create_all(bind=engine)
@@ -28,7 +31,14 @@ def database_test():
         result = connection.execute(text("SELECT 1"))
         return {
             "database": "connected",
-            # scalar() returns the first column of first row.
-            # SELECT 1 returns 1 row and 1 column. 
+            # scalar() extracts the first value from each row of a DB query result
+            # SELECT 1 returns 1 without accessing any DB table. 
             "result": result.scalar()
         }
+
+# db: Session => Python type annotation
+@app.get("/db-session-test", response_model=list[TaskResponse])
+def get_tasks(db: Session = Depends(get_db)):
+    statement = select(Task)
+    tasks = db.scalars(statement).all()
+    return tasks
