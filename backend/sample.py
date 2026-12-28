@@ -1,33 +1,17 @@
+class TaskResponse(BaseModel):
 
-from fastapi import FastAPI
+    id: int
 
-from database import Base, engine
-import models
+    title: str
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+    description: str | None
 
-app = FastAPI()
+    is_completed: bool
 
+    created_at: datetime
 
-@app.get("/")
-def home():
-    return {"message": "Welcome to FastAPI ToDo Application!"}
+    due_date: datetime | None
 
-
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
-
-
-@app.get("/db-test")
-def database_test():
-    from sqlalchemy import text
-
-    with engine.connect() as connection:
-        result = connection.execute(text("SELECT 1"))
-
-        return {
-            "database": "connected",
-            "result": result.scalar()
-        }
+    model_config = {
+        "from_attributes": True
+    }
