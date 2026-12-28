@@ -35,6 +35,7 @@ class TaskResponse(BaseModel):
 
     due_date: datetime | None
 
+    # Pydantic configuration that allows Pydantic to read data from oject's attribute instead of requiring a dictionary
     model_config = {
         "from_attributes": True
     }

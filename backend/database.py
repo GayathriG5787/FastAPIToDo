@@ -21,6 +21,8 @@ DATABASE_URL = URL.create(
 engine = create_engine(DATABASE_URL)
 
 # Create Session Factory
+# Session factory => object that produces DB session whenever requested
+# A flush sends pending changes from the SQLAlchemy session to the database within the current transaction. 
 SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False,
