@@ -5,7 +5,7 @@ from database import Base, engine
 import models
 
 # Create database tables
-Base.metadata.create_all(bind=engine)
+# Base.metadata.create_all(bind=engine)
 
 # Initialize FastAPI application
 app = FastAPI()
